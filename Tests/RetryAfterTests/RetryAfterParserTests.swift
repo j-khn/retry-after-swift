@@ -26,6 +26,19 @@ final class RetryAfterParserTests: XCTestCase {
         }
     }
 
+    func testASCTimePadsSingleDigitDayWithSpace() {
+        // RFC 7231 asctime pads a one-digit day with a leading space: "Oct  5".
+        let now = date("2015-10-05T07:27:00Z")
+        XCTAssertEqual(
+            RetryAfterParser.parse("Mon Oct  5 07:28:00 2015", now: now)?.seconds,
+            60
+        )
+        XCTAssertEqual(
+            RetryAfterParser.parse("Mon Oct 5 07:28:00 2015", now: now)?.seconds,
+            60
+        )
+    }
+
     func testPastDateClampsToZeroAndMalformedDateIsRejected() {
         let now = date("2015-10-21T07:29:00Z")
         XCTAssertEqual(
