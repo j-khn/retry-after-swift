@@ -14,6 +14,18 @@ final class RetryAfterParserTests: XCTestCase {
         XCTAssertNil(RetryAfterParser.parse("9223372036854775808", now: now))
     }
 
+    func testFieldValueTrimmingAppliesToHTTPDatesAndSourceIsReported() {
+        let now = date("2015-10-21T07:27:00Z")
+        XCTAssertEqual(
+            RetryAfterParser.parse(" \tWed, 21 Oct 2015 07:28:00 GMT \t", now: now),
+            RetryDelay(seconds: 60, source: .httpDate)
+        )
+        XCTAssertEqual(
+            RetryAfterParser.parse("  12\t", now: now),
+            RetryDelay(seconds: 12, source: .deltaSeconds)
+        )
+    }
+
     func testAllHTTPDateFormsUseInjectedClock() {
         let now = date("2015-10-21T07:27:00Z")
         let fields = [
