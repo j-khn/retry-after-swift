@@ -51,6 +51,32 @@ final class RetryAfterParserTests: XCTestCase {
         )
     }
 
+    func testRFC850TwoDigitYearUsesInjectedClockPerRFC7231() {
+        // RFC 7231 §7.1.1.1: a two-digit year more than 50 years in the future
+        // maps to the most recent past year with the same last two digits.
+        // Foundation's default window depends on the platform and wall clock,
+        // so the injected `now` must decide the century.
+        let now = date("2015-10-21T07:27:00Z")
+        // "55" is 40 years ahead, so it means 2055 (not 1955).
+        XCTAssertEqual(
+            RetryAfterParser.parse("Thursday, 21-Oct-55 07:28:00 GMT", now: now),
+            RetryDelay(
+                seconds: date("2055-10-21T07:28:00Z").timeIntervalSince(now),
+                source: .httpDate
+            )
+        )
+        // Exactly 50 years ahead is not "more than 50", so "65" stays 2065.
+        XCTAssertEqual(
+            RetryAfterParser.parse("Wednesday, 21-Oct-65 07:28:00 GMT", now: now)?.seconds,
+            date("2065-10-21T07:28:00Z").timeIntervalSince(now)
+        )
+        // "66" is 51 years ahead, so it maps to 1966, which is in the past.
+        XCTAssertEqual(
+            RetryAfterParser.parse("Friday, 21-Oct-66 07:28:00 GMT", now: now)?.seconds,
+            0
+        )
+    }
+
     func testPastDateClampsToZeroAndMalformedDateIsRejected() {
         let now = date("2015-10-21T07:29:00Z")
         XCTAssertEqual(
