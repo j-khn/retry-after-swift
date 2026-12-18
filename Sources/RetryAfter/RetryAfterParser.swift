@@ -38,9 +38,11 @@ public enum RetryAfterParser {
     }
 
     private static func parseHTTPDate(_ value: String, now: Date) -> Date? {
+        // RFC 7231 §7.1.1.1 allows only the GMT zone. A literal match rejects
+        // other abbreviations (PST, UTC) that a `zzz` token would silently honor.
         let formats = [
-            "EEE, dd MMM yyyy HH:mm:ss zzz",
-            "EEEE, dd-MMM-yy HH:mm:ss zzz",
+            "EEE, dd MMM yyyy HH:mm:ss 'GMT'",
+            "EEEE, dd-MMM-yy HH:mm:ss 'GMT'",
             "EEE MMM d HH:mm:ss yyyy"
         ]
 

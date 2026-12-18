@@ -77,6 +77,19 @@ final class RetryAfterParserTests: XCTestCase {
         )
     }
 
+    func testOnlyGMTIsAcceptedAsHTTPDateZone() {
+        // RFC 7231 §7.1.1.1 fixes the HTTP-date zone to GMT. A zone abbreviation
+        // such as PST would be honored by the formatter and silently shift the delay.
+        let now = date("2015-10-21T07:27:00Z")
+        let fields = [
+            "Wed, 21 Oct 2015 07:28:00 PST",
+            "Wednesday, 21-Oct-15 07:28:00 UTC"
+        ]
+        for field in fields {
+            XCTAssertNil(RetryAfterParser.parse(field, now: now), field)
+        }
+    }
+
     func testPastDateClampsToZeroAndMalformedDateIsRejected() {
         let now = date("2015-10-21T07:29:00Z")
         XCTAssertEqual(

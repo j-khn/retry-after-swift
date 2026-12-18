@@ -22,7 +22,7 @@ Malformed values return nil. Past dates clamp to zero. Delta-seconds are parsed 
 
 ## Supported date forms
 
-The parser accepts the three HTTP-date forms specified for HTTP recipients: IMF-fixdate, obsolete RFC 850, and obsolete asctime. It trims optional spaces and tabs around a field value.
+The parser accepts the three HTTP-date forms specified for HTTP recipients: IMF-fixdate, obsolete RFC 850, and obsolete asctime. The two forms with a zone must use `GMT`; other zone names such as `PST` or `UTC` are rejected. It trims optional spaces and tabs around a field value.
 
 ## Install
 
